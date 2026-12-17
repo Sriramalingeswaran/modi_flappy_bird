@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modi Flappy Bird</title>
+  <style>
+    body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+      justify-content:center; gap:12px; background:#17202b; color:white; font-family:Arial,sans-serif; }
+    h1 { margin:8px 0; }
+    #game { width:min(500px, 94vw); aspect-ratio:5/7; border:3px solid white; border-radius:10px; }
+    .help { color:#d5dbe3; text-align:center; padding:0 14px; }
+    button { padding:11px 20px; border:0; border-radius:8px; font-size:16px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>Modi Flappy Bird 😂</h1>
+  <img id="game" src="/frame" alt="Game stream">
+  <button id="start">Start game audio</button>
+  <div class="help">SPACE / click = fly &nbsp; | &nbsp; R = restart after crashing</div>
+
+  <audio id="background" src="/static/background.mp3" loop preload="auto"></audio>
+  <audio id="crash" src="/static/modi_meme.mp3" preload="auto"></audio>
+
+  <script>
+    const bg = document.getElementById("background");
+    const crash = document.getElementById("crash");
+    const start = document.getElementById("start");
+    let lastSoundEvent = 0;
+
+    start.addEventListener("click", async () => {
+      try {
+        bg.volume = 0.4;
+        await bg.play();
+        start.textContent = "Audio enabled";
+      } catch (e) {
+        alert("Could not start audio. Check that the MP3 files are in the static folder.");
+      }
+    });
+
+    function sendKey(key, action) {
+      fetch("/key", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({key, action})
+      }).catch(() => {});
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.code === "Space") { e.preventDefault(); sendKey("space", "down"); }
+      if (e.key.toLowerCase() === "r") sendKey("r", "down");
+    });
+    document.addEventListener("keyup", e => {
+      if (e.code === "Space") sendKey("space", "up");
+      if (e.key.toLowerCase() === "r") sendKey("r", "up");
+    });
+    document.getElementById("game").addEventListener("click", () => sendKey("space", "down"));
+
+    async function pollState() {
+      try {
+        const response = await fetch("/state", {cache: "no-store"});
+        const s = await response.json();
+        if (s.sound_event !== lastSoundEvent) {
+          lastSoundEvent = s.sound_event;
+          if (s.sound_type === "crash") {
+            bg.pause();
+            bg.currentTime = 0;
+            crash.currentTime = 0;
+            crash.play().catch(() => {});
+          } else if (s.sound_type === "restart") {
+            crash.pause();
+            crash.currentTime = 0;
+            bg.play().catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+    setInterval(pollState, 150);
+  </script>
+</body>
+</html>
