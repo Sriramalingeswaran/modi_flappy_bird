@@ -1,0 +1,36 @@
+REMOTE DEPLOYMENT — GITHUB + DOCKER + RENDER
+
+1. Put your image/audio assets in static/:
+   static/modi.png
+   static/background.mp3
+   static/modi_meme.mp3
+
+2. Test locally:
+   python -m pip install -r requirements.txt
+   python app.py
+   Open http://127.0.0.1:5000
+
+3. Push the complete project to a GitHub repository:
+   git add .
+   git commit -m "Prepare Flask Pygame app for Docker deployment"
+   git push
+
+4. On Render:
+   - Create/sign in to a Render account.
+   - Choose New + -> Web Service.
+   - Connect your GitHub repository.
+   - Select Docker as the runtime/environment if asked.
+   - Leave the Dockerfile path as ./Dockerfile.
+   - Create the Web Service.
+
+5. Wait for the Docker build and deployment to finish.
+   Render will provide a public URL.
+
+NOTES:
+- Do not run `python -m http.server`; Render runs the Flask app.
+- The app binds to 0.0.0.0 and reads the PORT environment variable.
+- Browser audio generally requires clicking Start game audio once.
+- This is a single-process demo. For multiple users, the shared game state
+  would need to be redesigned so each visitor gets an independent game.
+- Keep the image/audio assets in the repository if you want them included
+  in the Docker image. Only upload assets you have rights to use.
